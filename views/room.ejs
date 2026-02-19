@@ -69,10 +69,14 @@
             margin-bottom: 0.5rem;
             border-radius: 5px;
             background-color: #ca3939;
+            margin-left: 1rem;
+            margin-right: 1rem;
         }
 
         #messages li:nth-child(even) {
             background-color: #39ca39;
+            margin-left: 1rem;
+            margin-right: 1rem;
         }
 
         #container {
@@ -83,6 +87,19 @@
             margin: 0 auto;
             border: 1px solid #ccc;
         }
+
+        h1 {
+            text-align: center;
+        }
+
+        .message {
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            border-radius: 5px;
+            background-color: #68686877;
+            margin-left: 1rem;
+            margin-right: 1rem;
+        }
     </style>
     <script src="/socket.io/socket.io.js"></script>
     <script>
@@ -92,6 +109,9 @@
 
 <body>
     <div id="container">
+        <h1>
+            <%= roomName %>
+        </h1>
         <section id="messages-section">
             <ul id="messages">
             </ul>
@@ -105,24 +125,50 @@
         </section>
     </div>
     <script>
+        const name = prompt("Please enter your name");
+        const messageList = document.getElementById('messages');
+
+        if (messageList) {
+            const item = document.createElement('div');
+            item.textContent = `You joined`;
+            item.classList.add('message');
+            messageList.append(item);
+        }
+
+        socket.emit("new-user", "<%= roomName %>", name);
+
         const form = document.getElementById('form');
         const input = document.getElementById('input');
         const messages = document.getElementById('messages');
 
-        socket.on('chat message', (msg) => {
+        socket.on('chat message', ({ msg, name }) => {
             const item = document.createElement('li');
-            item.textContent = msg;
+            item.textContent = `${name}: ${msg}`;
             messages.appendChild(item);
+            window.scrollTo(0, document.body.scrollHeight);
+        });
+
+        socket.on("user-connected", (name) => {
+            const item = document.createElement('li');
+            item.textContent = `${name} connected`;
+            item.classList.add('message');
+            messages.append(item);
             window.scrollTo(0, document.body.scrollHeight);
         });
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             if (input.value) {
-                socket.emit('chat message', input.value);
+                socket.emit('chat message', { msg: input.value, name: name, roomName: "<%= roomName %>" });
                 input.value = '';
             }
         });
+
+        function appendMessage({ msg }) {
+            const messageElement = document.createElement('div');
+            messageElement.innerText = msg;
+            messages.append(messageElement);
+        }
     </script>
 </body>
 

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <h1>Chat</h1>
+    <ul>
+        <% Object.keys(rooms).forEach(room=> { %>
+            <li>
+                <a href="/<%= room %>">
+                    <%= room %>
+                </a>
+            </li>
+            <% }) %>
+    </ul>
+    <form action="/create-room" method="POST" id="form">
+        <input type="text" name="room" id="room">
+        <button type="submit">Create Room</button>
+    </form>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        const form = document.getElementById("form");
+        const input = document.getElementById("room");
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            socket.emit("create room", input.value);
+            input.value = "";
+        });
+        socket.on("create room", (roomName) => {
+            const li = document.createElement("li");
+            const a = document.createElement("a");
+            a.href = "/" + roomName;
+            a.textContent = roomName;
+            li.appendChild(a);
+            document.querySelector("ul").appendChild(li);
+        });
+    </script>
+</body>
+
+</html>
